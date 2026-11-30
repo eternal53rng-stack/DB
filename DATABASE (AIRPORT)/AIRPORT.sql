@@ -294,3 +294,42 @@ INSERT INTO Tickets (passenger_id, flight_id, seat_id, booking_date, ticket_pric
 (48, 4, 4, '2026-11-04', 25000, FALSE),
 (49, 5, 5, '2026-11-05', 28000, FALSE),
 (50, 6, 6, '2026-11-06', 4200, FALSE);
+
+-- Количество проданных билетов за текущий месяц:
+SELECT COUNT(*) AS tickets_sold
+FROM Tickets
+WHERE is_cancelled = FALSE
+  AND booking_date >= '2026-11-01'
+  AND booking_date < '2026-11-30';
+
+-- Общая выручка за текущий месяц:
+SELECT SUM(ticket_price) AS total_sum
+FROM Tickets
+WHERE is_cancelled = FALSE
+  AND booking_date >= '2026-11-01'
+  AND booking_date < '2026-11-30';
+
+-- Куда чаще всего летают:
+SELECT c.name, COUNT(*) AS count
+FROM Flights f
+JOIN Airports a ON f.arrival_airport_id = a.airport_id
+JOIN Cities c ON a.city_id = c.city_id
+GROUP BY c.name
+ORDER BY count DESC
+LIMIT 1;
+
+-- Аэропорт, откуда меньше всего вылетов
+SELECT a.airport_code, COUNT(f.flight_id) AS count
+FROM Airports a
+LEFT JOIN Flights f ON a.airport_id = f.departure_airport_id
+GROUP BY a.airport_code
+ORDER BY count ASC
+LIMIT 1;
+
+-- Среднее число полетов:
+SELECT 
+    COUNT() AS tickets_average,
+    COUNT(DISTINCT passengerid) AS passengers_average,
+    COUNT() * 1.0 / COUNT(DISTINCT passengerid) AS flights_average
+FROM Tickets
+WHERE is_cancelled = FALSE;
